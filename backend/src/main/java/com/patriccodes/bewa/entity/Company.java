@@ -23,25 +23,25 @@ public class Company {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @Column (name = "website_url") 
+    @Column (name = "website_url", length = 500) 
     private String websiteUrl;
 
-    @Column (name = "street")
+    @Column (name = "street", length = 255)
     private String street;
 
-    @Column (name = "postcode")
+    @Column (name = "postcode", length = 20)
     private String postcode;
 
-    @Column (name = "city")
+    @Column (name = "city", length = 120)
     private String city;
 
-    @Column (name = "industry")
+    @Column (name = "industry", length = 120)
     private String industry;
 
-    @Column (name = "summary")
+    @Column (name = "summary", columnDefinition = "TEXT")
     private String summary;
 
     @JdbcTypeCode(SqlTypes.JSON)

@@ -7,8 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.patriccodes.bewa.dto.CompanyRequest;
-import com.patriccodes.bewa.dto.CompanyResponse;
+import com.patriccodes.bewa.dto.company.CompanyPatchRequest;
+import com.patriccodes.bewa.dto.company.CompanyRequest;
+import com.patriccodes.bewa.dto.company.CompanyResponse;
 import com.patriccodes.bewa.entity.Company;
 import com.patriccodes.bewa.repository.CompanyRepository;
 
@@ -50,10 +51,48 @@ public class CompanyService {
     }
 
     @Transactional
+    public CompanyResponse patch(Long id, CompanyPatchRequest request) {
+        Company companyToPatch = getCompanyorThrow(id);
+        if (request.name() != null) {
+            String trimmedName = request.name().trim();
+            if (trimmedName.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Company name cannot be empty");
+            }
+            companyToPatch.setName(trimmedName);
+        }
+        if (request.websiteUrl() != null) {
+            companyToPatch.setWebsiteUrl(request.websiteUrl());
+        }
+        if (request.street() != null) {
+            companyToPatch.setStreet(request.street());
+        }
+        if (request.postcode() != null) {
+            companyToPatch.setPostcode(request.postcode());
+        }
+        if (request.city() != null) {
+            companyToPatch.setCity(request.city());
+        }
+        if (request.industry() != null) {
+            companyToPatch.setIndustry(request.industry());
+        }
+        if (request.summary() != null) {
+            companyToPatch.setSummary(request.summary());
+        }
+        if (request.extraJson() != null) {
+            companyToPatch.setExtraJson(request.extraJson());
+        }
+        Company updatedCompany = companyRepository.save(companyToPatch);
+        return toResponse(updatedCompany);
+    }
+    
+    @Transactional
     public void delete(Long id) {
         Company company = getCompanyorThrow(id);
         companyRepository.delete(company);
     }
+
+    
+    
 
     private Company getCompanyorThrow(Long id) {
         return companyRepository.findById(id)

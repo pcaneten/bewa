@@ -1,6 +1,8 @@
-package com.patriccodes.bewa.dto;
+package com.patriccodes.bewa.dto.company;
 
 import java.time.OffsetDateTime;
+
+// DTO class for sending company information in response to client requests.
 
 public record CompanyResponse(
     Long id,
