@@ -8,12 +8,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.patriccodes.bewa.dto.jobOffer.JobOfferPatchRequest;
 import com.patriccodes.bewa.dto.jobOffer.JobOfferRequest;
 import com.patriccodes.bewa.dto.jobOffer.JobOfferResponse;
 import com.patriccodes.bewa.entity.Company;
 import com.patriccodes.bewa.entity.JobOffer;
 import com.patriccodes.bewa.repository.CompanyRepository;
 import com.patriccodes.bewa.repository.JobOfferRepository;
+import com.patriccodes.bewa.util.StringNormalizer;
 
 @Service   
 @Transactional(readOnly = true)
@@ -57,7 +59,7 @@ public class JobOfferService {
     }
 
     @Transactional
-    public JobOfferResponse patch(Long id, JobOfferRequest request) {
+    public JobOfferResponse patch(Long id, JobOfferPatchRequest request) {
 
         JobOffer jobOfferToPatch = getJobOfferOrThrow(id);
 
@@ -65,6 +67,7 @@ public class JobOfferService {
             Company company = getCompanyOrThrow(request.companyId());
             jobOfferToPatch.setCompany(company);
         }
+
         if (request.jobTitle() != null) {
             String trimmedJobTitle = request.jobTitle().trim();
             if (trimmedJobTitle.isEmpty()) {
@@ -72,27 +75,43 @@ public class JobOfferService {
             }
             jobOfferToPatch.setJobTitle(trimmedJobTitle);
         }
-        if (request.jobUrl() != null) {
-            jobOfferToPatch.setJobUrl(request.jobUrl());
+
+        // String normalization and trimming for other fields
+        // Empty strings are treated as null, and leading/trailing whitespace is removed
+
+        String normalizedJobUrl = StringNormalizer.trimToNull(request.jobUrl());
+        if (normalizedJobUrl != null) {
+            jobOfferToPatch.setJobUrl(normalizedJobUrl);
         }
 
-        if (request.foundAt() != null) {
-            jobOfferToPatch.setFoundAt(request.foundAt());
+        String normalizedFoundAt = StringNormalizer.trimToNull(request.foundAt());
+        if (normalizedFoundAt != null) {   
+            jobOfferToPatch.setFoundAt(normalizedFoundAt);
         }
-        if (request.workMode() != null) {
-            jobOfferToPatch.setWorkMode(request.workMode());
+        
+        String normalizedWorkMode = StringNormalizer.trimToNull(request.workMode());
+        if (normalizedWorkMode != null) {
+            jobOfferToPatch.setWorkMode(normalizedWorkMode);
         }
-        if (request.city() != null) {
-            jobOfferToPatch.setCity(request.city());
+
+        String normalizedCity = StringNormalizer.trimToNull(request.city());
+        if (normalizedCity != null) {
+            jobOfferToPatch.setCity(normalizedCity);
         }
-        if (request.tasks() != null) {
-            jobOfferToPatch.setTasks(request.tasks());
+
+        String normalizedTasks = StringNormalizer.trimToNull(request.tasks());
+        if (normalizedTasks != null) {
+            jobOfferToPatch.setTasks(normalizedTasks);
         }
-        if (request.requirements() != null) {
-            jobOfferToPatch.setRequirements(request.requirements());
+
+        String normalizedRequirements = StringNormalizer.trimToNull(request.requirements());
+        if (normalizedRequirements != null) {
+            jobOfferToPatch.setRequirements(normalizedRequirements);
         }
-        if (request.rawJobText() != null) {
-            jobOfferToPatch.setRawJobText(request.rawJobText());
+
+        String normalizedRawJobText = StringNormalizer.trimToNull(request.rawJobText());
+        if (normalizedRawJobText != null) {
+            jobOfferToPatch.setRawJobText(normalizedRawJobText);
         }
 
         JobOffer patchedJobOffer = jobOfferRepository.save(jobOfferToPatch);

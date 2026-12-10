@@ -11,7 +11,7 @@ public record CompanyPatchRequest(
     @Size(max = 255, message = "Company name must not exceed 255 characters")
     String name,
 
-    @Size(max = 500, message = "Company description must not exceed 500 characters")
+    @Size(max = 500, message = "Website URL must not exceed 500 characters")
     String websiteUrl,
 
     @Size(max = 255, message = "Street must not exceed 255 characters")

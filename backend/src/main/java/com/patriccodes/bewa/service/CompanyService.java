@@ -13,6 +13,7 @@ import com.patriccodes.bewa.dto.company.CompanyRequest;
 import com.patriccodes.bewa.dto.company.CompanyResponse;
 import com.patriccodes.bewa.entity.Company;
 import com.patriccodes.bewa.repository.CompanyRepository;
+import com.patriccodes.bewa.util.StringNormalizer;
 
 @Service   
 @Transactional(readOnly = true)
@@ -53,6 +54,7 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponse patch(Long id, CompanyPatchRequest request) {
+        
         Company companyToPatch = getCompanyOrThrow(id);
         if (request.name() != null) {
             String trimmedName = request.name().trim();
@@ -61,26 +63,43 @@ public class CompanyService {
             }
             companyToPatch.setName(trimmedName);
         }
-        if (request.websiteUrl() != null) {
-            companyToPatch.setWebsiteUrl(request.websiteUrl());
+
+        // String normalization and trimming for other fields
+        // Empty strings are treated as null, and leading/trailing whitespace is removed
+
+        String normalizedWebsiteUrl = StringNormalizer.trimToNull(request.websiteUrl());
+        if (normalizedWebsiteUrl != null) {
+            companyToPatch.setWebsiteUrl(normalizedWebsiteUrl);
         }
-        if (request.street() != null) {
-            companyToPatch.setStreet(request.street());
+
+        String normalizedStreet = StringNormalizer.trimToNull(request.street());
+        if (normalizedStreet != null) {
+            companyToPatch.setStreet(normalizedStreet);
         }
-        if (request.postcode() != null) {
-            companyToPatch.setPostcode(request.postcode());
+
+        String normalizedPostcode = StringNormalizer.trimToNull(request.postcode());
+        if (normalizedPostcode != null) {
+            companyToPatch.setPostcode(normalizedPostcode);
         }
-        if (request.city() != null) {
-            companyToPatch.setCity(request.city());
+
+        String normalizedCity = StringNormalizer.trimToNull(request.city());
+        if (normalizedCity != null) {
+            companyToPatch.setCity(normalizedCity);
         }
-        if (request.industry() != null) {
-            companyToPatch.setIndustry(request.industry());
+
+        String normalizedIndustry = StringNormalizer.trimToNull(request.industry());
+        if (normalizedIndustry != null) {   
+            companyToPatch.setIndustry(normalizedIndustry);
         }
-        if (request.summary() != null) {
-            companyToPatch.setSummary(request.summary());
+
+        String normalizedSummary = StringNormalizer.trimToNull(request.summary()); 
+        if (normalizedSummary != null) {
+            companyToPatch.setSummary(normalizedSummary);
         }
-        if (request.extraJson() != null) {
-            companyToPatch.setExtraJson(request.extraJson());
+        
+        String normalizedExtraJson = StringNormalizer.trimToNull(request.extraJson());
+        if (normalizedExtraJson != null) {
+            companyToPatch.setExtraJson(normalizedExtraJson);
         }
         Company updatedCompany = companyRepository.save(companyToPatch);
         return toResponse(updatedCompany);

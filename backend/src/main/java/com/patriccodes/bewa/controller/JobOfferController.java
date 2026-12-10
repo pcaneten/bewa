@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.patriccodes.bewa.dto.jobOffer.JobOfferPatchRequest;
 import com.patriccodes.bewa.dto.jobOffer.JobOfferRequest;
 import com.patriccodes.bewa.dto.jobOffer.JobOfferResponse;
 import com.patriccodes.bewa.service.JobOfferService;
@@ -64,7 +65,7 @@ public class JobOfferController {
     @PatchMapping("/{id}")
     public ResponseEntity<JobOfferResponse> patchJobOffer(
                 @PathVariable Long id, 
-                @Valid @RequestBody JobOfferRequest request) {
+                @Valid @RequestBody JobOfferPatchRequest request) {
         return ResponseEntity.ok(jobOfferService.patch(id, request));
     }
 

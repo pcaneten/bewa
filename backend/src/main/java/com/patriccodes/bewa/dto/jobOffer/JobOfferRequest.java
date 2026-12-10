@@ -1,6 +1,7 @@
 package com.patriccodes.bewa.dto.jobOffer;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 // This class is used to represent the request body for any job offer-related operations, 
@@ -10,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 public record JobOfferRequest(
 
-    @NotBlank(message = "Company ID is required")
+    @NotNull(message = "Company ID is required")
     Long companyId,
 
     @NotBlank(message = "Job Title is required")
