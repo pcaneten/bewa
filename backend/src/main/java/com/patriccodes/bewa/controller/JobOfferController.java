@@ -33,9 +33,9 @@ public class JobOfferController {
     public JobOfferController(JobOfferService jobOfferService) {
         this.jobOfferService = jobOfferService;
     }
-
+    
     @GetMapping
-    public ResponseEntity<List<JobOfferResponse>>getAllJobOffers() {
+    public ResponseEntity<List<JobOfferResponse>> getAllJobOffers() {
         return ResponseEntity.ok(jobOfferService.findAll());
     }
 
@@ -64,7 +64,7 @@ public class JobOfferController {
     @PatchMapping("/{id}")
     public ResponseEntity<JobOfferResponse> patchJobOffer(
                 @PathVariable Long id, 
-                @RequestBody JobOfferRequest request) {
+                @Valid @RequestBody JobOfferRequest request) {
         return ResponseEntity.ok(jobOfferService.patch(id, request));
     }
 

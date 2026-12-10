@@ -2,6 +2,7 @@ package com.patriccodes.bewa.service;
 
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +31,7 @@ public class CompanyService {
     }
 
     public CompanyResponse findById(Long id) {
-        Company company = getCompanyorThrow(id);
+        Company company = getCompanyOrThrow(id);
         return toResponse(company);
     }
 
@@ -44,7 +45,7 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponse update(Long id, CompanyRequest request) {
-        Company company = getCompanyorThrow(id);
+        Company company = getCompanyOrThrow(id);
         applyRequest(company, request);
         Company updatedCompany = companyRepository.save(company);
         return toResponse(updatedCompany);
@@ -52,7 +53,7 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponse patch(Long id, CompanyPatchRequest request) {
-        Company companyToPatch = getCompanyorThrow(id);
+        Company companyToPatch = getCompanyOrThrow(id);
         if (request.name() != null) {
             String trimmedName = request.name().trim();
             if (trimmedName.isEmpty()) {
@@ -87,14 +88,18 @@ public class CompanyService {
     
     @Transactional
     public void delete(Long id) {
-        Company company = getCompanyorThrow(id);
-        companyRepository.delete(company);
-    }
+        Company company = getCompanyOrThrow(id);
+        try {
+            companyRepository.delete(company);
+            companyRepository.flush(); // Ensure the delete operation is executed immediately
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Cannot delete company with id " + id + " because it is referenced by existing job offers");
+        }
+    }  
 
-    
-    
-
-    private Company getCompanyorThrow(Long id) {
+    private Company getCompanyOrThrow(Long id) {
         return companyRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Company not found with id: " + id));

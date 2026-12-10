@@ -10,11 +10,13 @@ import jakarta.validation.constraints.Size;
 
 public record JobOfferRequest(
 
+    @NotBlank(message = "Company ID is required")
+    Long companyId,
+
     @NotBlank(message = "Job Title is required")
     @Size(max = 500, message = "Job Title must not exceed 500 characters")
     String jobTitle,
 
-    @NotBlank(message = "Job URL is required")
     @Size(max = 500, message = "Job URL must not exceed 500 characters")
     String jobUrl,
 

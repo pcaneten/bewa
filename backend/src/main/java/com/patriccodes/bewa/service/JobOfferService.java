@@ -2,6 +2,7 @@ package com.patriccodes.bewa.service;
 
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +12,7 @@ import com.patriccodes.bewa.dto.jobOffer.JobOfferRequest;
 import com.patriccodes.bewa.dto.jobOffer.JobOfferResponse;
 import com.patriccodes.bewa.entity.Company;
 import com.patriccodes.bewa.entity.JobOffer;
+import com.patriccodes.bewa.repository.CompanyRepository;
 import com.patriccodes.bewa.repository.JobOfferRepository;
 
 @Service   
@@ -18,9 +20,11 @@ import com.patriccodes.bewa.repository.JobOfferRepository;
 public class JobOfferService {
 
     private final JobOfferRepository jobOfferRepository;
+    private final CompanyRepository companyRepository;
 
-    public JobOfferService(JobOfferRepository jobOfferRepository) {
+    public JobOfferService(JobOfferRepository jobOfferRepository, CompanyRepository companyRepository) {
         this.jobOfferRepository = jobOfferRepository;
+        this.companyRepository = companyRepository;
     }
 
     public List<JobOfferResponse> findAll() {
@@ -30,29 +34,37 @@ public class JobOfferService {
     }
 
     public JobOfferResponse findById(Long id) {
-        JobOffer jobOffer = getJobOfferorThrow(id);
+        JobOffer jobOffer = getJobOfferOrThrow(id);
         return toResponse(jobOffer);
     }
 
     @Transactional
     public JobOfferResponse create(JobOfferRequest request) {
+        Company company = getCompanyOrThrow(request.companyId());
         JobOffer jobOffer = new JobOffer();
-        applyRequest(jobOffer, request);
+        applyRequest(jobOffer, company, request);
         JobOffer savedJobOffer = jobOfferRepository.save(jobOffer);
         return toResponse(savedJobOffer);
     }
 
     @Transactional
     public JobOfferResponse update(Long id, JobOfferRequest request) {
-        JobOffer jobOffer = getJobOfferorThrow(id);
-        applyRequest(jobOffer, request);
+        JobOffer jobOffer = getJobOfferOrThrow(id);
+        Company company = getCompanyOrThrow(request.companyId());
+        applyRequest(jobOffer, company, request);
         JobOffer updatedJobOffer = jobOfferRepository.save(jobOffer);
         return toResponse(updatedJobOffer);
     }
 
     @Transactional
     public JobOfferResponse patch(Long id, JobOfferRequest request) {
-        JobOffer jobOfferToPatch = getJobOfferorThrow(id);
+
+        JobOffer jobOfferToPatch = getJobOfferOrThrow(id);
+
+        if (request.companyId() != null) {
+            Company company = getCompanyOrThrow(request.companyId());
+            jobOfferToPatch.setCompany(company);
+        }
         if (request.jobTitle() != null) {
             String trimmedJobTitle = request.jobTitle().trim();
             if (trimmedJobTitle.isEmpty()) {
@@ -61,11 +73,7 @@ public class JobOfferService {
             jobOfferToPatch.setJobTitle(trimmedJobTitle);
         }
         if (request.jobUrl() != null) {
-            String trimmedJobUrl = request.jobUrl().trim();
-            if (trimmedJobUrl.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Job URL cannot be empty");
-            }
-            jobOfferToPatch.setJobUrl(trimmedJobUrl);
+            jobOfferToPatch.setJobUrl(request.jobUrl());
         }
 
         if (request.foundAt() != null) {
@@ -93,23 +101,41 @@ public class JobOfferService {
 
     @Transactional
     public void delete(Long id) {
-        JobOffer jobOffer = getJobOfferorThrow(id);
-        jobOfferRepository.delete(jobOffer);
+        JobOffer jobOffer = getJobOfferOrThrow(id);
+        try {
+            jobOfferRepository.delete(jobOffer);
+            jobOfferRepository.flush(); // Ensure the delete operation is executed immediately
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Cannot delete job offer with id " + id + " because it is referenced by existing applications");
+        }
     }
     
-    private JobOffer getJobOfferorThrow(Long id) {
+    private JobOffer getJobOfferOrThrow(Long id) {
         return jobOfferRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Job Offer not found with id: " + id));
     }
 
+    private Company getCompanyOrThrow(Long companyId) {
+        return companyRepository.findById(companyId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Company not found with id: " + companyId));
+    }
 
-    private void applyRequest(JobOffer jobOffer, JobOfferRequest request) {
+
+    private void applyRequest(JobOffer jobOffer, Company company, JobOfferRequest request) {
+        String normalizedUrl = request.jobUrl() == null ? null : request.jobUrl().trim();
+        if (normalizedUrl != null && normalizedUrl.isEmpty()) {
+            normalizedUrl = null; // Treat empty string as null
+        }
+        jobOffer.setCompany(company);
         jobOffer.setJobTitle(request.jobTitle().trim());
-        jobOffer.setJobUrl(request.jobUrl());
-        jobOffer.setFoundAt(request.foundAt());
-        jobOffer.setWorkMode(request.workMode());
-        jobOffer.setCity(request.city());
+        jobOffer.setJobUrl(normalizedUrl);
+        jobOffer.setFoundAt(request.foundAt() == null ? null : request.foundAt().trim());
+        jobOffer.setWorkMode(request.workMode() == null ? null : request.workMode().trim());
+        jobOffer.setCity(request.city() == null ? null : request.city().trim());
         jobOffer.setTasks(request.tasks());
         jobOffer.setRequirements(request.requirements());
         jobOffer.setRawJobText(request.rawJobText());
@@ -119,7 +145,7 @@ public class JobOfferService {
     private JobOfferResponse toResponse(JobOffer jobOffer) {
         return new JobOfferResponse(
             jobOffer.getId(),
-            jobOffer.getCompany(),
+            jobOffer.getCompany().getId(),
             jobOffer.getJobTitle(),
             jobOffer.getJobUrl(),
             jobOffer.getFoundAt(),

@@ -2,11 +2,9 @@ package com.patriccodes.bewa.dto.jobOffer;
 
 import java.time.OffsetDateTime;
 
-import com.patriccodes.bewa.entity.Company;
-
 public record JobOfferResponse(
     Long id,
-    Company company,
+    Long companyId,
     String jobTitle,
     String jobUrl,
     String foundAt,

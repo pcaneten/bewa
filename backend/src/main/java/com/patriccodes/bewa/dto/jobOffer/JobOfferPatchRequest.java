@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Size;
 
 public record JobOfferPatchRequest(
 
+    Long companyId,
+
     @Size(max = 500, message = "Job Title must not exceed 500 characters")
     String jobTitle,
 

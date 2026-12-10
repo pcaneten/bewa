@@ -29,7 +29,7 @@ public class JobOffer {
     @Column(name = "job_title", nullable = false, length = 500)
     private String jobTitle;
 
-    @Column(name = "job_url", nullable = false, length = 500)
+    @Column(name = "job_url", length = 500)
     private String jobUrl;
 
     @Column (name = "found_at", length = 255) 
