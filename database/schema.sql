@@ -1,8 +1,9 @@
-DROP TABLE companies IF EXISTS;
-DROP TABLE job_offers IF EXISTS;
-DROP TABLE job_application IF EXISTS;
-DROP TABLE documents IF EXISTS;
-DROP TABLE application_documents IF EXISTS;
+DROP TABLE IF EXISTS application_documents;
+DROP TABLE IF EXISTS job_application_notes;
+DROP TABLE IF EXISTS job_applications;
+DROP TABLE IF EXISTS job_offers;
+DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS companies;
 
 CREATE TABLE companies (
 	id BIGSERIAL PRIMARY KEY,
@@ -31,12 +32,20 @@ CREATE TABLE job_offers (
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE job_application (
+CREATE TABLE job_applications (
 	id BIGSERIAL PRIMARY KEY,
 	job_offer_id BIGINT NOT NULL REFERENCES job_offers (id) ON DELETE RESTRICT,
 	status VARCHAR(50) NOT NULL DEFAULT 'DRAFT',
 	applied_at DATE,
 	next_action_date DATE,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE job_application_notes (
+	id BIGSERIAL PRIMARY KEY,
+	job_application_id BIGINT NOT NULL REFERENCES job_applications(id) ON DELETE CASCADE,
+	content TEXT NOT NULL,
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -51,6 +60,17 @@ CREATE TABLE documents (
 );
 
 CREATE TABLE application_documents (
-	job_application_id BIG
-	
+	job_application_id BIGINT NOT NULL REFERENCES job_applications(id) ON DELETE CASCADE,
+	document_id BIGINT NOT NULL,
+	doc_type VARCHAR(50) NOT NULL,
+	sent_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY (job_application_id, document_id),
+	CONSTRAINT fk_app_docs_document
+			FOREIGN KEY (document_id, doc_type)
+			REFERENCES documents (id, doc_type)
+			ON DELETE RESTRICT	
 );
+
+CREATE UNIQUE INDEX uq_single_use_cover_letter
+ON application_documents (document_id)
+WHERE doc_type = 'COVER_LETTER';
